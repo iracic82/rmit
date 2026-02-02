@@ -1,0 +1,55 @@
+#!/bin/bash
+set -euxo pipefail
+
+echo "=== RMIT POC Playground - Cleanup ==="
+
+source /root/.bashrc || true
+
+# --- Terraform destroy (if state exists) ---
+TERRAFORM_DIR="/root/lab/azure-rmit/terraform"
+
+if [[ -f "${TERRAFORM_DIR}/terraform.tfstate" ]]; then
+    echo "=== Terraform destroy (lab infrastructure) ==="
+    cd "${TERRAFORM_DIR}"
+    terraform destroy -auto-approve || echo "WARNING: Terraform destroy failed"
+else
+    echo "=== No terraform state found, skipping destroy ==="
+fi
+
+# --- Destroy custom Terraform (if deployed) ---
+CUSTOM_TF_DIR="/root/lab/custom-terraform"
+
+if [[ -d "${CUSTOM_TF_DIR}" && -f "${CUSTOM_TF_DIR}/terraform.tfstate" ]]; then
+    echo "=== Terraform destroy (custom infrastructure) ==="
+    cd "${CUSTOM_TF_DIR}"
+    terraform destroy -auto-approve || echo "WARNING: Custom terraform destroy failed"
+else
+    echo "=== No custom terraform state found, skipping ==="
+fi
+
+# --- Purge discovery jobs ---
+SCRIPTS_DIR="/root/lab/azure-rmit/terraform/scripts"
+
+cd "${SCRIPTS_DIR}" || {
+    echo "WARNING: Could not enter script directory."
+    exit 0
+}
+
+echo "=== Purging discovery jobs ==="
+python3 purge_discovery_jobs.py || echo "WARNING: purge_discovery_jobs.py failed, continuing..."
+sleep 10
+
+# --- Delete user (before sandbox) ---
+echo "=== Deleting user ==="
+if [[ -f user_id.txt ]]; then
+    python3 delete_user.py || echo "WARNING: delete_user.py failed, continuing..."
+else
+    echo "WARNING: Skipping delete_user.py: user_id.txt not found"
+fi
+sleep 10
+
+echo "=== Deleting sandbox ==="
+python3 delete_sandbox.py || echo "WARNING: delete_sandbox.py failed, continuing..."
+sleep 10
+
+echo "=== Cleanup complete ==="

@@ -1,0 +1,46 @@
+slug: rmit-poc-playground
+title: "RMIT POC Playground"
+teaser: "Deploy Azure infrastructure with Terraform and onboard to Infoblox Universal Asset Insights"
+description: |-
+  ## RMIT POC Playground
+
+  This hands-on lab guides you through deploying Azure cloud infrastructure using Terraform and onboarding it to the Infoblox Platform:
+
+  ### Challenge 1 - Deploy Infrastructure
+  - **2 Virtual Networks** with Linux VMs running Docker web applications
+  - **Azure Private DNS zone** with A records for service discovery
+  - **Modular Terraform** architecture that's easy to extend
+  - **Option to deploy your own Terraform code**
+
+  ### Challenge 2 - Onboard Azure to Infoblox
+  - **Cloud Discovery Job** to scan your Azure subscription
+  - **Universal Asset Insights** for full cloud visibility
+  - **DNS synchronization** between Azure and Infoblox
+
+  ### What You'll Learn
+  - Deploy multi-VNet Azure infrastructure with Terraform
+  - Verify deployed resources in the Azure Portal
+  - Test Azure Private DNS resolution
+  - Onboard Azure to Infoblox Platform via Cloud Discovery
+  - Explore discovered resources in Universal Asset Insights
+  - (Optional) Pull and deploy your own Terraform code
+icon: ./assets/Infoblox-logo-for-email.png
+tags:
+- terraform
+- infoblox
+- cloud-discovery
+- azure
+- rmit
+owner: infoblox
+developers:
+- iracic@infoblox.com
+show_timer: true
+idle_timeout: 7200
+timelimit: 14400
+lab_config:
+  sidebar_enabled: true
+  feedback_recap_enabled: true
+  feedback_tab_enabled: false
+  loadingMessages: true
+  hideStopButton: false
+enhanced_loading: false

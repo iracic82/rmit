@@ -1,0 +1,62 @@
+#!/bin/bash
+set -euxo pipefail
+
+echo "=== RMIT POC Playground - Setup ==="
+
+# --- Install dependencies ---
+apt update -y
+apt install -y git python3-pip jq curl
+
+# Install Terraform
+wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | tee /usr/share/keyrings/hashicorp-archive-keyring.gpg
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/hashicorp.list
+apt update -y
+apt install -y terraform
+
+pip3 install requests
+
+# --- Clone lab repo ---
+mkdir -p /root/lab/
+git clone https://github.com/iracic82/azure-rmit.git /root/lab/azure-rmit
+
+# --- Set Instruqt agent variables ---
+agent variable set AZURE_SUBSCRIPTION_ID ${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_SUBSCRIPTION_ID}
+agent variable set AZURE_USERNAME ${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_SPN_ID}
+agent variable set AZURE_PASSWORD ${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_SPN_PASSWORD}
+agent variable set User_Email ${INSTRUQT_USER_EMAIL}
+agent variable set Sandbox_ID ${INSTRUQT_PARTICIPANT_ID}
+
+# --- Export environment variables to ~/.bashrc ---
+cat >> /root/.bashrc << ENVEOF
+export TF_VAR_subscription=${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_SUBSCRIPTION_ID}
+export TF_VAR_client=${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_SPN_ID}
+export TF_VAR_clientsecret=${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_SPN_PASSWORD}
+export TF_VAR_tenantazure=${INSTRUQT_AZURE_SUBSCRIPTION_INFOBLOX_TENANT_TENANT_ID}
+export INFOBLOX_EMAIL=${INFOBLOX_EMAIL}
+export INFOBLOX_PASSWORD=${INFOBLOX_PASSWORD}
+export Infoblox_Token=${Infoblox_Token}
+export INSTRUQT_EMAIL=${INSTRUQT_USER_EMAIL}
+export INSTRUQT_PARTICIPANT_ID=${INSTRUQT_PARTICIPANT_ID}
+export TF_VAR_participant_id=${INSTRUQT_PARTICIPANT_ID}
+ENVEOF
+
+source /root/.bashrc
+
+# --- Run Python scripts for CSP setup ---
+cd /root/lab/azure-rmit/terraform/scripts
+
+echo "=== Creating sandbox ==="
+python3 create_sandbox.py
+sleep 180
+
+echo "=== Creating user ==="
+python3 create_user.py
+sleep 360
+
+echo "=== Deploying API key ==="
+python3 deploy_api_key.py
+sleep 60
+
+# NOTE: No terraform apply here — the user runs terraform themselves in Challenge 1
+
+echo "=== Setup complete ==="

@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+# This script runs when the platform sets up the challenge.
+#
+
+echo "Challenge 2 setup - Onboard Azure"
+
+set-workdir /root/lab/azure-rmit/terraform
+
+exit 0

@@ -1,0 +1,30 @@
+version: "3"
+containers:
+- name: shell
+  image: gcr.io/instruqt/cloud-client
+  shell: /bin/bash
+  ports:
+  - 80
+  memory: 2048
+virtualbrowsers:
+- name: azure
+  url: https://azure.microsoft.com/en-us/get-started/azure-portal
+- name: infoblox
+  url: https://portal.infoblox.com/
+azure_subscriptions:
+- name: infoblox-tenant
+  services:
+  - Microsoft.Network
+  - Microsoft.Compute
+  - Microsoft.Storage
+  - Microsoft.Resources
+  - Microsoft.ManagedIdentity
+  - Microsoft.Authorization
+  regions:
+  - westeurope
+  roles:
+  - Owner
+secrets:
+- name: INFOBLOX_PASSWORD
+- name: INFOBLOX_EMAIL
+- name: Infoblox_Token

@@ -1,0 +1,10 @@
+#!/bin/bash
+#
+# This script runs when the platform sets up the challenge.
+#
+
+echo "Challenge 1 setup - Deploy Infrastructure"
+
+set-workdir /root/lab/azure-rmit/terraform
+
+exit 0
